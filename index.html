@@ -501,7 +501,7 @@ it:{
  m_b1:'Yogurt, frutta secca & avena',m_b2:'Pane, bresaola o salmone & Philadelphia',m_b3:'Albume, uovo, avena & miele',
  m_s1:'Frutta + Weetabix',m_s2:'Frutta + Magretti',m_s3:'Frutta + pane',m_s4:'Frutta + fette biscottate',m_s5:'Frutta + marmellata',m_s6:'Frutta + miele',
  m_b4:'Yogurt greco, fette biscottate & frutta secca',m_b5:'Yogurt greco, pane & burro d’arachidi',m_b6:'Skyr, marmellata & cioccolato fondente',m_b7:'Yogurt greco, miele & semi',
- free:'Pasto libero',freeHint:'Goditelo, niente da compensare',freeTitle:'Pasti liberi',freeNote:'Fino a 2 a settimana (colazione, pranzo o cena), senza compensare.',freeOn:'Segna come pasto libero',freeOff:'Togli il pasto libero',freeMax:'Massimo {n} pasti liberi a settimana',freeToast:'Goditelo! 🎉',
+ free:'Pasto libero',clrMealAsk:'Svuotare questo pasto?',freeReplaceAsk:'Questo pasto sarà sostituito dal pasto libero. Continuare?',freeHint:'Goditelo, niente da compensare',freeTitle:'Pasti liberi',freeNote:'Fino a 2 a settimana (colazione, pranzo o cena), senza compensare.',freeOn:'Segna come pasto libero',freeOff:'Togli il pasto libero',freeMax:'Massimo {n} pasti liberi a settimana',freeToast:'Goditelo! 🎉',
  shopTitle:'Lista della spesa',shopSub:'Creata dal tuo piano settimanale',shopEmpty:'Pianifica la settimana per generare la lista della spesa.',
  cat_produce:'Frutta e verdura',cat_grain:'Cereali e pane',cat_protein:'Proteine',cat_dairy:'Latticini',cat_pantry:'Dispensa',cat_extra:'Altro',
  addItem:'Aggiungi un articolo…',copy:'Copia lista',copied:'Lista copiata!',clearChecks:'Deseleziona tutto',
@@ -539,7 +539,7 @@ en:{
  m_b1:'Yogurt, nuts & oats',m_b2:'Bread, bresaola or salmon & cream cheese',m_b3:'Egg whites, egg, oats & honey',
  m_s1:'Fruit + Weetabix',m_s2:'Fruit + Magretti',m_s3:'Fruit + bread',m_s4:'Fruit + rusks',m_s5:'Fruit + jam',m_s6:'Fruit + honey',
  m_b4:'Greek yogurt, rusks & nuts',m_b5:'Greek yogurt, bread & peanut butter',m_b6:'Skyr, jam & dark chocolate',m_b7:'Greek yogurt, honey & seeds',
- free:'Free meal',freeHint:'Enjoy it, nothing to make up for',freeTitle:'Free meals',freeNote:'Up to 2 a week (breakfast, lunch or dinner), no making up for it.',freeOn:'Make this a free meal',freeOff:'Remove free meal',freeMax:'Max {n} free meals a week',freeToast:'Enjoy it! 🎉',
+ free:'Free meal',clrMealAsk:'Clear this meal?',freeReplaceAsk:'This meal will be replaced by the free meal. Continue?',freeHint:'Enjoy it, nothing to make up for',freeTitle:'Free meals',freeNote:'Up to 2 a week (breakfast, lunch or dinner), no making up for it.',freeOn:'Make this a free meal',freeOff:'Remove free meal',freeMax:'Max {n} free meals a week',freeToast:'Enjoy it! 🎉',
  shopTitle:'Shopping list',shopSub:'Built from your weekly plan',shopEmpty:'Plan your week to generate the shopping list.',
  cat_produce:'Fruit & veg',cat_grain:'Grains & bread',cat_protein:'Protein',cat_dairy:'Dairy',cat_pantry:'Pantry',cat_extra:'Other',
  addItem:'Add an item…',copy:'Copy list',copied:'List copied!',clearChecks:'Uncheck all',
@@ -1455,7 +1455,7 @@ document.addEventListener('click',e=>{
       S.set.goal=g;S.set.glass=gl;S.set.wgoal=wgs?wg:null;save();closeSheet();render();toast(t('saved'));break}
     case'resetAll':if(confirm(t('resetAsk'))){localStorage.removeItem(LS);DB.wipe();Object.keys(TH).forEach(k=>delete TH[k]);V.wph=null;S=loadState();autoPlan(thisWk());closeSheet();render();pinSetup()}break;
     case'wk':V.slide={k:'page',d:+d.n};V.wk=iso(addDays(parseD(V.wk),7*(+d.n)));render();break;
-    case'auto':if(V.wk<thisWk()&&S.plans[V.wk]&&planHasAny(S.plans[V.wk])){toast(t('autoPast'));break}if(!planHasAny(getPlan(V.wk))||confirm(t('autoAsk'))){autoPlan(V.wk);render();toast(t('noteWeekMade'))}break;
+    case'auto':if(V.wk<thisWk()&&S.plans[V.wk]&&planHasAny(S.plans[V.wk])){toast(t('autoPast'));break}if(confirm(t('autoAsk'))){autoPlan(V.wk);render();toast(t('noteWeekMade'))}break;
     case'lock':{const dy=getPlan(d.wk).days[+d.day];dy.lk=dy.lk||{};dy.lk[d.slot]=!dy.lk[d.slot];save();render();if(dy.lk[d.slot]){const b=document.querySelector(`.lockb[data-wk="${d.wk}"][data-day="${d.day}"][data-slot="${d.slot}"]`);if(b){b.classList.add('snap')}}break}
     case'pick':openPicker(d.wk,d.day,d.slot);break;
     case'ptab':V.sheet.tab=d.v;refreshSheet();break;
@@ -1464,8 +1464,8 @@ document.addEventListener('click',e=>{
     case'bc':V.sheet.c=d.v;refreshSheet();break;
     case'bp':V.sheet.p=d.v;refreshSheet();break;
     case'bgo':if(V.sheet.c&&V.sheet.p){const ch={c:V.sheet.c,p:V.sheet.p};if(ch.c==='bread'&&ch.p==='egg')ch.sp=1;setChoice(ch)}break;
-    case'clearSlot':setChoice(null);break;
-    case'freeon':{const{wk,day,slot}=V.sheet,pl=getPlan(wk),dy=pl.days[day];dy.fr=dy.fr||{};if(!dy.fr[slot]&&freeCount(pl)>=FREE_MAX){toast(t('freeMax').replace('{n}',FREE_MAX));break}dy.fr[slot]=1;dy[slot]=null;if(dy.lk)delete dy.lk[slot];save();closeSheet();render();confetti();toast(t('freeToast'));break}
+    case'clearSlot':if(confirm(t('clrMealAsk')))setChoice(null);break;
+    case'freeon':{const{wk,day,slot}=V.sheet,pl=getPlan(wk),dy=pl.days[day];dy.fr=dy.fr||{};if(!dy.fr[slot]&&freeCount(pl)>=FREE_MAX){toast(t('freeMax').replace('{n}',FREE_MAX));break}if(dy[slot]&&!confirm(t('freeReplaceAsk')))break;dy.fr[slot]=1;dy[slot]=null;if(dy.lk)delete dy.lk[slot];save();closeSheet();render();confetti();toast(t('freeToast'));break}
     case'freeoff':{const{wk,day,slot}=V.sheet,dy=getPlan(wk).days[day];if(dy.fr)delete dy.fr[slot];save();closeSheet();render();break}
     case'dayn':{const nx=iso(addDays(parseD(viewDay()),+d.n)),mn=iso(addDays(new Date(),-14));if(nx>todayISO()||nx<mn)break;V.slide={k:'day',d:+d.n};V.day=nx>=todayISO()?null:nx;render();toTop();break}
     case'daytoday':V.slide={k:'day',d:1};V.day=null;render();toTop();break;
