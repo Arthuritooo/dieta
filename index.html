@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Dieta</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#4b2a6a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dieta">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --ink:#3b2146;--ink2:#7b6283;--dusk:#4b2a6a;--plum:#8a3a86;--rose:#e8467c;--coral:#ff7a59;--amber:#ffab3d;--gold:#ffd36b;
+  --cream:#fff6e8;--peach:#ffe6c9;--card:#ffffff;--line:#f3dcc0;--ok:#2fae7a;
+  --sky:linear-gradient(175deg,#3f2466 0%,#8a3a86 28%,#e8467c 55%,#ff7a59 78%,#ffc35c 100%);
+  --sun:linear-gradient(135deg,#ffd36b,#ff8a4c);
+  --r:24px;
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#2a1640;color:var(--ink);min-height:100%}
+body{display:flex;justify-content:center}
+#root{width:100%;max-width:480px;min-height:100vh;background:var(--cream);position:relative;overflow-x:hidden;box-shadow:0 0 80px #0006}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+#app{padding-bottom:120px}
+
+/* hero */
+.hero{position:relative;background:var(--sky);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 22px 74px;border-radius:0 0 40px 40px;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-50px;bottom:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0%,#ffd36b 35%,#ff9a52 70%,#ff9a5200 72%);opacity:.95;filter:blur(1px)}
+.hero::after{content:"";position:absolute;left:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#ffffff22,#ffffff00 70%)}
+.hero>*{position:relative;z-index:1}
+.hero .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hero .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}
+.hero h1{font-size:32px;line-height:1.05;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 14px #4b2a6a55}
+.hero .sub{margin-top:6px;opacity:.92;font-weight:600;font-size:15px}
+.iconbtn{width:42px;height:42px;border-radius:50%;background:#ffffff2e;backdrop-filter:blur(8px);display:grid;place-items:center;font-size:20px}
+.pull{margin-top:-52px;padding:0 16px;position:relative;z-index:2}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 10px 30px #8a3a8622,0 2px 6px #8a3a8610;margin-bottom:14px}
+.card h3{font-size:17px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.muted{color:var(--ink2);font-size:13px;font-weight:600}
+
+/* ring */
+.ringwrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900}
+
+/* meal rows */
+.meal{display:flex;gap:12px;align-items:center;padding:12px;border-radius:20px;background:var(--cream);margin-bottom:10px;border:2px solid transparent;transition:.2s}
+.meal.done{background:#fff0cf;border-color:var(--gold)}
+.meal .em{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:26px;flex:none;background:var(--peach)}
+.meal[data-s=b] .em{background:linear-gradient(135deg,#ffe29a,#ffc46b)}
+.meal[data-s=l] .em{background:linear-gradient(135deg,#ffd0a6,#ff9f7a)}
+.meal[data-s=s] .em{background:linear-gradient(135deg,#ffc9c9,#ff93a8)}
+.meal[data-s=d] .em{background:linear-gradient(135deg,#e5b8ff,#b78bf0)}
+.meal .bd{flex:1;min-width:0}
+.meal .lab{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--plum)}
+.meal .tt{font-weight:800;font-size:15px;line-height:1.25;margin:1px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;font-weight:700;background:#fff;border-radius:99px;padding:3px 9px;color:var(--ink2);border:1px solid var(--line)}
+.meal.empty .tt{color:var(--ink2);font-weight:700}
+.chk{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--gold);display:grid;place-items:center;flex:none;font-size:17px;color:transparent;transition:.2s}
+.meal.done .chk{background:var(--sun);border-color:transparent;color:#fff}
+.sw{font-size:12px;font-weight:800;color:var(--plum);padding:6px 10px;border-radius:99px;background:#8a3a8614;margin-top:6px;display:inline-block}
+
+/* buttons */
+.btn{background:var(--sun);color:#fff;font-weight:800;border-radius:99px;padding:12px 20px;box-shadow:0 6px 16px #ff7a5944;text-shadow:0 1px 2px #c2441a55}
+.btn.sec{background:#8a3a8614;color:var(--plum);box-shadow:none;text-shadow:none}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn.block{width:100%}
+.btn:active{transform:scale(.97)}
+.row{display:flex;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+
+/* tab bar */
+.tabs{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 28px));display:flex;background:#3b2146ee;backdrop-filter:blur(14px);border-radius:99px;padding:6px;box-shadow:0 14px 40px #2a164099;z-index:20}
+.tabs button{flex:1;padding:9px 0 7px;border-radius:99px;color:#ffffffb0;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:1px;transition:.25s}
+.tabs button span{font-size:20px;line-height:1.1}
+.tabs button.on{background:var(--sun);color:#fff;box-shadow:0 4px 14px #ff7a5966}
+
+/* week */
+.wknav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wknav b{font-size:16px;font-weight:900}
+.wknav button.ar{width:38px;height:38px;border-radius:50%;background:var(--peach);font-size:18px;font-weight:900;color:var(--plum)}
+.day{margin-bottom:12px}
+.day.today{box-shadow:0 0 0 3px var(--gold),0 10px 30px #ff7a5933}
+.dayh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.dayh b{font-size:17px;font-weight:900;text-transform:capitalize}
+.dayh span{font-size:13px;color:var(--ink2);font-weight:700}
+.dayh i{margin-left:auto;font-style:normal;font-size:11px;background:var(--sun);color:#fff;border-radius:99px;padding:3px 9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.slot{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 6px;border-top:1px dashed var(--line)}
+.slot:first-of-type{border-top:0}
+.slot .e{font-size:20px;width:30px;text-align:center}
+.slot .l{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--plum);width:66px;flex:none}
+.slot .t{flex:1;font-size:14px;font-weight:700;line-height:1.25}
+.slot .t.none{color:#b9a3b8;font-weight:600}
+.slot .g{color:#d7b9a0;font-weight:900}
+.bar{height:9px;border-radius:9px;background:var(--peach);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:.4s}
+.goal{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.goal .gl{width:112px;font-weight:800;font-size:14px}
+.goal .gb{flex:1}
+.goal .gn{font-weight:900;font-size:13px;width:34px;text-align:right}
+.goal.met .bar i{background:linear-gradient(90deg,#5fd6a0,#2fae7a)}
+.goal.over .bar i{background:linear-gradient(90deg,#ff9a7a,#e8467c)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{font-size:12px;font-weight:800;border-radius:99px;padding:5px 10px;background:var(--peach);color:var(--ink)}
+.pill.met{background:#d8f5e6;color:#14704a}
+.pill.over{background:#ffd9df;color:#a31d49}
+
+/* sheet */
+#sheetbg{position:fixed;inset:0;background:#2a164088;backdrop-filter:blur(3px);z-index:40;display:none}
+#sheetbg.show{display:block}
+#sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:480px;max-height:88vh;overflow:auto;background:var(--cream);border-radius:30px 30px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 26px);z-index:41;transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+#sheet.show{transform:translate(-50%,0)}
+.grab{width:46px;height:5px;border-radius:9px;background:#d9bfa5;margin:0 auto 12px}
+#sheet h2{font-size:22px;font-weight:900;margin-bottom:12px}
+.seg{display:flex;background:var(--peach);border-radius:99px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:99px;font-weight:800;font-size:14px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--plum);box-shadow:0 3px 10px #8a3a8622}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:20px;padding:12px;margin-bottom:8px;box-shadow:0 3px 10px #8a3a8614;border:2px solid transparent}
+.opt.sel{border-color:var(--amber)}
+.opt .em{font-size:26px;width:46px;height:46px;border-radius:15px;background:var(--peach);display:grid;place-items:center;flex:none}
+.opt .tt{font-weight:800;font-size:15px;line-height:1.25;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tile{background:#fff;border-radius:18px;padding:10px 4px;text-align:center;font-weight:800;font-size:12.5px;border:2px solid transparent;box-shadow:0 3px 10px #8a3a8614;line-height:1.2}
+.tile span{display:block;font-size:26px;margin-bottom:3px}
+.tile small{display:block;color:var(--ink2);font-weight:700;font-size:11px;margin-top:2px}
+.tile.sel{border-color:var(--coral);background:#fff3e8}
+.lbl{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--plum);margin:6px 2px 8px}
+
+/* water */
+.glassbox{display:flex;gap:18px;align-items:center}
+.glass{position:relative;width:118px;height:150px;border-radius:14px 14px 38px 38px;border:4px solid #fff;background:#ffffff55;overflow:hidden;box-shadow:0 8px 24px #8a3a8630,inset 0 0 0 3px #8a3a8622;flex:none;background-color:#e9f5ff}
+.fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#7fd1ff,#3a9bff);transition:height .7s cubic-bezier(.2,.9,.3,1)}
+.fill::before{content:"";position:absolute;top:-12px;left:-25%;width:150%;height:26px;background:#7fd1ff;border-radius:45%;animation:wave 3.4s ease-in-out infinite alternate}
+@keyframes wave{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
+.glass b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;color:#12507f;text-shadow:0 1px 0 #fff9;z-index:2}
+.wctl{flex:1}
+.wbig{font-size:30px;font-weight:900;line-height:1}
+.wbig small{font-size:14px;color:var(--ink2);font-weight:700}
+.stepper{display:flex;gap:10px;margin-top:12px}
+.stepper button{flex:1;height:50px;border-radius:18px;font-size:22px;font-weight:900;background:var(--peach);color:var(--plum)}
+.stepper button.add{background:linear-gradient(135deg,#7fd1ff,#3a9bff);color:#fff;flex:2;font-size:16px;box-shadow:0 6px 16px #3a9bff55}
+.bars{display:flex;gap:8px;align-items:flex-end;height:96px;margin-top:6px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#7fd1ff,#3a9bff);min-height:4px}
+.bars i.full{background:linear-gradient(180deg,#ffd36b,#ff8a4c)}
+.bars span{font-size:11px;font-weight:800;color:var(--ink2);text-transform:capitalize}
+input.in{width:100%;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;font-weight:700;outline:none}
+input.in:focus{border-color:var(--amber)}
+.stat{flex:1;background:var(--cream);border-radius:18px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:900}
+.stat span{font-size:11px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.08em}
+.wl{display:flex;align-items:center;justify-content:space-between;padding:9px 4px;border-top:1px dashed var(--line);font-weight:700;font-size:14px}
+.wl button{color:#c9a9b9;font-size:16px;padding:4px 8px}
+.empty{text-align:center;color:var(--ink2);font-weight:700;padding:18px 8px;font-size:14px}
+
+/* shop */
+.cat{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--plum);margin:14px 2px 6px}
+.si{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.si .b{width:26px;height:26px;border-radius:9px;border:2.5px solid var(--amber);flex:none;display:grid;place-items:center;color:transparent;font-size:15px;font-weight:900}
+.si.on .b{background:var(--sun);border-color:transparent;color:#fff}
+.si .n{flex:1;font-weight:700}
+.si .q{font-weight:900;color:var(--plum);font-size:14px}
+.si.on .n,.si.on .q{text-decoration:line-through;color:#bda5b3}
+.si{cursor:pointer}.si .x{color:var(--plum);font-size:22px;font-weight:900;line-height:1;padding:4px 10px;border-radius:12px;background:#8a3a8612}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:#3b2146;color:#fff;padding:10px 18px;border-radius:99px;font-weight:800;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:800;font-size:13px;margin-bottom:5px}
+.tip{background:#fff0cf;border-radius:18px;padding:12px 14px;font-size:13px;font-weight:600;line-height:1.45;color:#6a4a1f}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="app"></div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="sheetbg" data-a="closeSheet"></div>
+<div id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ===================== DATA ===================== */
+// carbs: grams at lunch (l) / dinner (d)
+const C={
+  orzo:{l:65,d:50,e:'🌾'},pasta:{l:65,d:50,e:'🍝'},stuffed:{l:null,d:55,e:'🥟',tally:'pasta'},
+  quinoa:{l:65,d:50,e:'🌱'},basmati:{l:65,d:50,e:'🍚'},bread:{l:80,d:60,e:'🥖'},
+  potatoes:{l:270,d:210,e:'🥔'},gnocchi:{l:155,d:120,e:'🥟'}
+};
+const CARB_ORDER=['orzo','pasta','stuffed','quinoa','basmati','bread','potatoes','gnocchi'];
+// proteins: g = grams, grp = weekly group, gen = generic ingredient, opts = concrete variants
+const P={
+  tofu:{g:160,grp:'legume',gen:'p_tofu',e:'🧊',opts:['tofu','tofu_s']},
+  white:{g:165,grp:'fish',gen:'p_white',e:'🐟',opts:['merluzzo','tonno','nasello']},
+  fat:{g:155,grp:'fish',gen:'p_fat',e:'🍣',opts:['salmone','pesce_spada','sgombro']},
+  can:{g:65,grp:'fish',gen:'p_can',e:'🥫',opts:['tuna_can']},
+  edamame:{g:100,grp:'legume',gen:'edamame',e:'🌿',opts:['edamame']},
+  egg:{g:115,grp:'egg',gen:'eggs',e:'🥚',opts:[]},
+  soft:{g:150,grp:'cheese',gen:'p_soft',e:'🧀',opts:['mozzarella','feta','stracchino']},
+  hard:{g:75,grp:'cheese',gen:'p_hard',e:'🧀',opts:['grana','gorgonzola','pecorino']},
+  legdry:{g:60,grp:'legume',gen:'legdry',e:'🌰',opts:['legdry']},
+  legcan:{g:180,grp:'legume',gen:'legcan',e:'🌰',opts:['legcan']}
+};
+const P_ORDER=['tofu','white','fat','can','edamame','egg','soft','hard','legdry','legcan'];
+// ingredients: [it, en, category, unit]
+const ING={
+  orzo:['Orzo','Barley','grain'],pasta:['Pasta','Pasta','grain'],stuffed:['Pasta ripiena','Stuffed pasta','grain'],
+  quinoa:['Quinoa','Quinoa','grain'],basmati:['Riso basmati','Basmati rice','grain'],bread:['Pane fresco','Fresh bread','grain'],
+  potatoes:['Patate','Potatoes','produce'],gnocchi:['Gnocchi','Gnocchi','grain'],
+  oats:['Fiocchi d’avena','Oat flakes','grain'],weetabix:['Weetabix','Weetabix','grain'],magretti:['Magretti','Magretti','pantry'],
+  veg:['Verdura','Vegetables','produce'],spinach:['Spinaci','Spinach','produce'],fruit:['Frutta','Fruit','produce','pc'],
+  p_tofu:['Tofu fresco o affumicato','Fresh or smoked tofu','protein'],tofu:['Tofu fresco','Fresh tofu','protein'],tofu_s:['Tofu affumicato','Smoked tofu','protein'],
+  p_white:['Merluzzo / tonno / nasello','Cod / tuna / hake','protein'],merluzzo:['Merluzzo','Cod','protein'],tonno:['Tonno fresco','Fresh tuna','protein'],nasello:['Nasello','Hake','protein'],
+  p_fat:['Salmone / pesce spada / sgombro','Salmon / swordfish / mackerel','protein'],salmone:['Salmone','Salmon','protein'],pesce_spada:['Pesce spada','Swordfish','protein'],sgombro:['Sgombro','Mackerel','protein'],
+  p_can:['Pesce in lattina','Canned fish','protein'],tuna_can:['Tonno in lattina','Canned tuna','protein'],
+  edamame:['Edamame (soia)','Edamame (soy)','protein'],
+  legdry:['Legumi secchi','Dried legumes','protein'],legcan:['Legumi in lattina','Canned legumes','protein'],
+  albume:['Albume pastorizzato','Pasteurized egg whites','protein'],eggs:['Uova','Eggs','protein','pc'],
+  bres_salm:['Bresaola o salmone','Bresaola or salmon','protein'],
+  p_soft:['Mozzarella / feta / stracchino','Mozzarella / feta / cream cheese','dairy'],mozzarella:['Mozzarella','Mozzarella','dairy'],feta:['Feta','Feta','dairy'],stracchino:['Stracchino','Stracchino','dairy'],moz_str:['Mozzarella o stracchino','Mozzarella or stracchino','dairy'],
+  p_hard:['Grana / gorgonzola / pecorino','Parmesan / gorgonzola / pecorino','dairy'],grana:['Parmigiano / Grana','Parmesan / Grana','dairy'],gorgonzola:['Gorgonzola','Gorgonzola','dairy'],pecorino:['Pecorino','Pecorino','dairy'],
+  yogurt:['Yogurt True Blend','True Blend yogurt','dairy','pc'],philadelphia:['Philadelphia','Cream cheese (Philadelphia)','dairy'],
+  nuts:['Frutta secca','Mixed nuts','pantry'],honey:['Miele','Honey','pantry'],choc:['Cioccolato fondente','Dark chocolate','pantry']
+};
+const CATS=['produce','grain','protein','dairy','pantry'];
+const BF=[
+  {id:'b1',e:'🥣',items:[['yogurt',1],['nuts',10],['fruit',1],['oats',15]]},
+  {id:'b2',e:'🥪',items:[['bread',15],['bres_salm',40],['philadelphia',25],['fruit',1]]},
+  {id:'b3',e:'🍯',items:[['albume',70],['eggs',1],['oats',20],['honey',20],['choc',10]]}
+];
+const SN=[
+  {id:'s1',e:'🍎',items:[['fruit',1],['weetabix',30]]},
+  {id:'s2',e:'🍐',items:[['fruit',1],['magretti',30]]},
+  {id:'s3',e:'🍊',items:[['fruit',1],['bread',40]]}
+];
+const LUNCH_P=[
+  {c:'orzo',p:'soft',v:'feta'},{c:'quinoa',p:'fat',v:'salmone'},{c:'pasta',p:'can',v:'tuna_can'},
+  {c:'potatoes',p:'legcan'},{c:'basmati',p:'egg'},{c:'bread',p:'soft',v:'moz_str'},
+  {c:'potatoes',p:'edamame'},{c:'gnocchi',p:'hard'},{c:'bread',p:'tofu',v:'tofu_s'},{c:'bread',p:'egg',sp:1}
+];
+const DINNER_P=[
+  {c:'stuffed',p:'hard'},{c:'orzo',p:'soft',v:'feta'},{c:'quinoa',p:'fat',v:'salmone'},{c:'pasta',p:'can',v:'tuna_can'},
+  {c:'potatoes',p:'legcan'},{c:'basmati',p:'tofu',v:'tofu'},{c:'bread',p:'soft',v:'moz_str'},
+  {c:'potatoes',p:'edamame'},{c:'gnocchi',p:'hard'},{c:'bread',p:'tofu',v:'tofu_s'},{c:'bread',p:'egg',sp:1}
+];
+const TARGET={legume:3,fish:4,egg:4,cheese:3};
+const GRP_E={legume:'🌰',fish:'🐟',egg:'🥚',cheese:'🧀'};
+const SLOTS=['b','l','s','d'];
+const SLOT_E={b:'🌅',l:'🥗',s:'🍎',d:'🌙'};
+
+/* ===================== TEXT (EN / IT) ===================== */
+const STR={
+it:{
+ today:'Oggi',week:'Settimana',shop:'Spesa',track:'Progressi',
+ gm:'Buongiorno',ga:'Buon pomeriggio',ge:'Buonasera',
+ b:'Colazione',l:'Pranzo',s:'Merenda',d:'Cena',
+ mealsDone:'pasti fatti',todayMeals:'I tuoi pasti di oggi',tapChoose:'Tocca per scegliere',change:'Cambia',
+ water:'Acqua',weight:'Peso',glasses:'bicchieri',glass:'bicchiere',addGlass:'+ Bicchiere',
+ waterWeek:'Ultimi 7 giorni',goalHit:'Obiettivo raggiunto! 🎉',
+ weekTitle:'La tua settimana',weekSub:'Pianifica colazione, pranzo, merenda e cena',
+ auto:'✨ Pianifica in automatico',autoAsk:'Sostituire il piano di questa settimana con uno nuovo?',
+ goals:'Obiettivi della settimana',goalsNote:'Pranzo + cena. Tofu ed edamame contano come legumi.',
+ legume:'Legumi',fish:'Pesce',egg:'Uova',cheese:'Formaggio',carbsTitle:'Carboidrati (2× ciascuno)',bfTitle:'Colazioni (2× ciascuna)',
+ carb_orzo:'Orzo',carb_pasta:'Pasta',carb_quinoa:'Quinoa',carb_basmati:'Riso basmati',carb_bread:'Pane',carb_potatoes:'Patate',carb_gnocchi:'Gnocchi',carb_stuffed:'Pasta ripiena',
+ thisWeek:'Questa settimana',
+ ideas:'Idee',build:'Componi',carb:'Carboidrato',protein:'Proteina',vegNote:'+ 200 g di verdura inclusi',spinNote:'con spinaci',
+ setMeal:'Imposta pasto',clear:'Svuota',pickCarb:'Scegli un carboidrato e una proteina',
+ eggsLabel:'Albume + uova',eggsDetail:'115 g albume + 2 uova',
+ m_b1:'Yogurt, frutta secca & avena',m_b2:'Pane, bresaola o salmone & Philadelphia',m_b3:'Albume, uovo, avena & miele',
+ m_s1:'Frutta + Weetabix',m_s2:'Frutta + Magretti',m_s3:'Frutta + pane',
+ shopTitle:'Lista della spesa',shopSub:'Creata dal tuo piano settimanale',shopEmpty:'Pianifica la settimana per generare la lista della spesa.',
+ cat_produce:'Frutta e verdura',cat_grain:'Cereali e pane',cat_protein:'Proteine',cat_dairy:'Latticini',cat_pantry:'Dispensa',cat_extra:'Altro',
+ addItem:'Aggiungi un articolo…',copy:'Copia lista',copied:'Lista copiata!',clearChecks:'Deseleziona tutto',
+ trackTitle:'I tuoi progressi',trackSub:'Acqua e peso, un giorno alla volta',
+ kg:'kg',addWeight:'Registra',weightPh:'Peso di oggi (kg)',current:'Attuale',changeW:'Variazione',toGoal:'Al traguardo',goalLbl:'Obiettivo',
+ wEmpty:'Registra almeno 2 pesate per vedere il grafico.',history:'Storico',
+ settings:'Impostazioni',language:'Lingua',waterGoal:'Obiettivo acqua (ml al giorno)',glassSize:'Dimensione bicchiere (ml)',weightGoal:'Peso obiettivo (kg)',
+ save:'Salva',saved:'Salvato ✓',reset:'Cancella tutti i dati',resetAsk:'Cancellare tutti i dati dell’app (piani, peso, acqua)?',
+ install:'Su iPhone: apri in Safari → Condividi → “Aggiungi a Home”. Su Android: menu ⋮ → “Installa app”.',
+ noteWeekMade:'Piano creato ✨',
+ forWeeks:'Per quante settimane?',wkUnit:'sett.',qtyNote:'Quantità = piano della settimana × {n}',itemEdit:'Modifica articolo',nameLbl:'Nome',rename:'Salva nome',dup:'Duplica',del:'Elimina',restore:'Ripristina eliminati',dupDone:'Duplicato ✓',delDone:'Eliminato',
+ ml:'ml',of:'di',day:'giorno'
+},
+en:{
+ today:'Today',week:'Week',shop:'Shop',track:'Progress',
+ gm:'Good morning',ga:'Good afternoon',ge:'Good evening',
+ b:'Breakfast',l:'Lunch',s:'Snack',d:'Dinner',
+ mealsDone:'meals done',todayMeals:'Your meals today',tapChoose:'Tap to choose',change:'Change',
+ water:'Water',weight:'Weight',glasses:'glasses',glass:'glass',addGlass:'+ Glass',
+ waterWeek:'Last 7 days',goalHit:'Goal reached! 🎉',
+ weekTitle:'Your week',weekSub:'Plan breakfast, lunch, snack and dinner',
+ auto:'✨ Auto-plan my week',autoAsk:'Replace this week’s plan with a new one?',
+ goals:'Weekly goals',goalsNote:'Lunch + dinner. Tofu and edamame count as legumes.',
+ legume:'Legumes',fish:'Fish',egg:'Eggs',cheese:'Cheese',carbsTitle:'Carbs (2× each)',bfTitle:'Breakfasts (2× each)',
+ carb_orzo:'Barley',carb_pasta:'Pasta',carb_quinoa:'Quinoa',carb_basmati:'Basmati rice',carb_bread:'Bread',carb_potatoes:'Potatoes',carb_gnocchi:'Gnocchi',carb_stuffed:'Stuffed pasta',
+ thisWeek:'This week',
+ ideas:'Ideas',build:'Build your own',carb:'Carb',protein:'Protein',vegNote:'+ 200 g vegetables included',spinNote:'with spinach',
+ setMeal:'Set meal',clear:'Clear',pickCarb:'Pick a carb and a protein',
+ eggsLabel:'Egg whites + eggs',eggsDetail:'115 g egg whites + 2 eggs',
+ m_b1:'Yogurt, nuts & oats',m_b2:'Bread, bresaola or salmon & cream cheese',m_b3:'Egg whites, egg, oats & honey',
+ m_s1:'Fruit + Weetabix',m_s2:'Fruit + Magretti',m_s3:'Fruit + bread',
+ shopTitle:'Shopping list',shopSub:'Built from your weekly plan',shopEmpty:'Plan your week to generate the shopping list.',
+ cat_produce:'Fruit & veg',cat_grain:'Grains & bread',cat_protein:'Protein',cat_dairy:'Dairy',cat_pantry:'Pantry',cat_extra:'Other',
+ addItem:'Add an item…',copy:'Copy list',copied:'List copied!',clearChecks:'Uncheck all',
+ trackTitle:'Your progress',trackSub:'Water and weight, one day at a time',
+ kg:'kg',addWeight:'Log',weightPh:'Today’s weight (kg)',current:'Current',changeW:'Change',toGoal:'To goal',goalLbl:'Goal',
+ wEmpty:'Log at least 2 weigh-ins to see the chart.',history:'History',
+ settings:'Settings',language:'Language',waterGoal:'Water goal (ml per day)',glassSize:'Glass size (ml)',weightGoal:'Goal weight (kg)',
+ save:'Save',saved:'Saved ✓',reset:'Erase all data',resetAsk:'Erase all app data (plans, weight, water)?',
+ install:'On iPhone: open in Safari → Share → “Add to Home Screen”. On Android: ⋮ menu → “Install app”.',
+ noteWeekMade:'Plan created ✨',
+ forWeeks:'How many weeks?',wkUnit:'wk',qtyNote:'Amounts = this week’s plan × {n}',itemEdit:'Edit item',nameLbl:'Name',rename:'Save name',dup:'Duplicate',del:'Delete',restore:'Restore deleted',dupDone:'Duplicated ✓',delDone:'Deleted',
+ ml:'ml',of:'of',day:'day'
+}};
+const t=k=>(STR[S.lang]&&STR[S.lang][k])||STR.en[k]||k;
+const nm=id=>ING[id][S.lang==='it'?0:1];
+
+/* ===================== STATE ===================== */
+const LS='dieta_v1';
+function defState(){return{lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en',plans:{},done:{},water:{},weights:[],set:{glass:250,goal:2000,wgoal:null},shop:{}}}
+function loadState(){let s=defState();try{const x=JSON.parse(localStorage.getItem(LS));if(x){s=Object.assign(s,x);s.set=Object.assign(defState().set,x.set||{})}}catch(e){}return s}
+let S=loadState();
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+
+/* dates */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const loc=()=>S.lang==='it'?'it-IT':'en-GB';
+const fmtD=(d,o)=>d.toLocaleDateString(loc(),o);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO=()=>iso(new Date());
+const thisWk=()=>iso(monday(new Date()));
+const dowToday=()=>(new Date().getDay()+6)%7;
+
+const V={tab:'today',wk:thisWk(),sheet:null};
+
+/* ===================== MEAL LOGIC ===================== */
+const emptyDay=()=>({b:null,l:null,s:null,d:null});
+const emptyPlan=()=>({days:[0,1,2,3,4,5,6].map(emptyDay)});
+const getPlan=wk=>S.plans[wk]||(S.plans[wk]=emptyPlan());
+const planHasAny=pl=>pl.days.some(d=>SLOTS.some(s=>d[s]));
+
+function itemsFor(slot,ch){
+  if(!ch)return[];
+  if(slot==='b')return BF.find(x=>x.id===ch).items;
+  if(slot==='s')return SN.find(x=>x.id===ch).items;
+  const c=C[ch.c],p=P[ch.p];const out=[[ch.c,c[slot]]];
+  if(ch.p==='egg')out.push(['albume',115],['eggs',2]);else out.push([ch.v||p.gen,p.g]);
+  out.push([ch.sp?'spinach':'veg',200]);
+  return out;
+}
+function fq(id,q){const u=ING[id][3];if(u==='pc')return'×'+q;if(q>=1000)return(q/1000).toFixed(2).replace(/\.?0+$/,'')+' kg';return q+' g'}
+function mealTitle(slot,ch){
+  if(slot==='b'||slot==='s')return t('m_'+ch);
+  const pn=ch.p==='egg'?t('eggsLabel'):nm(ch.v||P[ch.p].gen);
+  return nm(ch.c)+' + '+pn+(ch.sp?' '+t('spinNote'):'');
+}
+function mealEmoji(slot,ch){
+  if(slot==='b')return BF.find(x=>x.id===ch).e;
+  if(slot==='s')return SN.find(x=>x.id===ch).e;
+  return C[ch.c].e+P[ch.p].e;
+}
+function chipsFor(slot,ch){
+  return itemsFor(slot,ch).map(([id,q])=>`<span class="chip">${esc(nm(id))} · ${fq(id,q)}</span>`).join('');
+}
+function tally(pl){
+  const g={legume:0,fish:0,egg:0,cheese:0},c={},b={b1:0,b2:0,b3:0};
+  for(const d of pl.days){
+    for(const s of['l','d']){const ch=d[s];if(!ch)continue;g[P[ch.p].grp]++;const k=C[ch.c].tally||ch.c;c[k]=(c[k]||0)+1}
+    if(d.b)b[d.b]++;
+  }
+  return{g,c,b};
+}
+
+/* ---- auto planner ---- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const COMPAT={orzo:['cheese','legume','fish'],pasta:['fish','legume','cheese'],quinoa:['fish','legume','egg'],basmati:['egg','legume','fish'],bread:['cheese','legume','egg','fish'],potatoes:['legume','fish','egg'],gnocchi:['cheese','legume','egg']};
+function assignGroups(carbs){
+  const left=Object.assign({},TARGET),res=[];
+  function go(i){
+    if(i===carbs.length)return true;
+    let opts=COMPAT[carbs[i]].slice();if(Math.random()<.3)opts=shuffle(opts);
+    for(const g of opts){if(left[g]>0){left[g]--;res[i]=g;if(go(i+1))return true;left[g]++}}
+    return false;
+  }
+  return go(0)?res:null;
+}
+function makeMeal(c,grp){
+  let ch;
+  if(grp==='egg')ch={c,p:'egg'};
+  else if(grp==='legume'){
+    const p=c==='potatoes'?pick(['legcan','edamame']):c==='basmati'?'tofu':c==='bread'?'tofu':pick(['legcan','edamame','tofu','legdry']);
+    ch={c,p};if(p==='tofu')ch.v=c==='bread'?'tofu_s':pick(['tofu','tofu_s']);else if(p==='legcan'||p==='legdry'||p==='edamame'){}
+  }
+  else if(grp==='fish'){
+    const p=c==='quinoa'?'fat':c==='pasta'?'can':pick(['fat','white','can']);
+    ch={c,p,v:pick(P[p].opts)};
+  }else{
+    const p=(c==='gnocchi')?'hard':c==='orzo'?'soft':pick(['soft','hard']);
+    ch={c,p,v:c==='orzo'?'feta':c==='bread'&&p==='soft'?'moz_str':pick(P[p].opts)};
+  }
+  if(c==='bread'&&grp==='egg')ch.sp=1;
+  return ch;
+}
+function autoPlan(wk){
+  const pl=emptyPlan();
+  // lunch + dinner
+  let best=null,bestScore=1e9;
+  for(let tries=0;tries<200;tries++){
+    const carbs=shuffle(['orzo','pasta','quinoa','basmati','bread','potatoes','gnocchi','orzo','pasta','quinoa','basmati','bread','potatoes','gnocchi']);
+    const grps=assignGroups(carbs);if(!grps)continue;
+    const meals=carbs.map((c,i)=>makeMeal(c,grps[i]));
+    let bad=0;
+    for(let d=0;d<7;d++){const a=meals[d*2],b=meals[d*2+1];if(a.c===b.c)bad+=2;if(P[a.p].grp===P[b.p].grp)bad++}
+    for(let i=1;i<14;i++)if(meals[i].c===meals[i-1].c)bad++;
+    if(bad<bestScore){bestScore=bad;best=meals;if(bad===0)break}
+  }
+  if(best){for(let d=0;d<7;d++){pl.days[d].l=best[d*2];pl.days[d].d=best[d*2+1]}}
+  // breakfast: 2x each, 7th day random
+  let bf;for(let k=0;k<100;k++){bf=shuffle(['b1','b1','b2','b2','b3','b3',pick(['b1','b2','b3'])]);if(bf.every((x,i)=>i===0||x!==bf[i-1]))break}
+  let sn;for(let k=0;k<100;k++){sn=shuffle(['s1','s2','s3','s1','s2','s3',pick(['s1','s2','s3'])]);if(sn.every((x,i)=>i===0||x!==sn[i-1]))break}
+  for(let d=0;d<7;d++){pl.days[d].b=bf[d];pl.days[d].s=sn[d]}
+  S.plans[wk]=pl;save();
+}
+
+/* ===================== VIEWS ===================== */
+function ringSVG(frac){
+  const r=38,c=2*Math.PI*r;
+  return`<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${r}" fill="none" stroke="#ffffff40" stroke-width="10"/><circle cx="46" cy="46" r="${r}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}" style="transition:.6s"/></svg>`;
+}
+function hero(eyebrow,title,sub,extra){
+  return`<header class="hero"><div class="top"><span class="eyebrow">${esc(eyebrow)}</span><button class="iconbtn" data-a="settings" aria-label="settings">⚙️</button></div><h1>${esc(title)}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:''}${extra||''}</header>`;
+}
+function greet(){const h=new Date().getHours();return h<12?t('gm'):h<18?t('ga'):t('ge')}
+
+function mealCard(wk,di,slot,ch,doneObj,showDone){
+  const label=t(slot);
+  if(!ch)return`<div class="meal empty" data-s="${slot}" data-a="pick" data-wk="${wk}" data-day="${di}" data-slot="${slot}"><div class="em">${SLOT_E[slot]}</div><div class="bd"><div class="lab">${label}</div><div class="tt">${t('tapChoose')}</div></div></div>`;
+  const dn=doneObj&&doneObj[slot];
+  return`<div class="meal ${dn?'done':''}" data-s="${slot}"><div class="em">${mealEmoji(slot,ch)}</div>
+   <div class="bd"><div class="lab">${label}</div><div class="tt">${esc(mealTitle(slot,ch))}</div><div class="chips">${chipsFor(slot,ch)}</div>
+   <button class="sw" data-a="pick" data-wk="${wk}" data-day="${di}" data-slot="${slot}">⇄ ${t('change')}</button></div>
+   ${showDone?`<button class="chk" data-a="done" data-slot="${slot}" aria-label="done">✓</button>`:''}</div>`;
+}
+
+function viewToday(){
+  const wk=thisWk(),di=dowToday(),pl=getPlan(wk),day=pl.days[di],dkey=todayISO(),dn=S.done[dkey]||{};
+  const nDone=SLOTS.filter(s=>day[s]&&dn[s]).length,tot=SLOTS.filter(s=>day[s]).length||4;
+  const ring=`<div class="ringwrap" style="margin-top:16px"><div class="ring">${ringSVG(nDone/tot)}<b>${nDone}/${tot}</b></div><div><div style="font-weight:900;font-size:18px">${t('mealsDone')}</div><div class="sub" style="font-size:14px;opacity:.9;font-weight:600">${esc(fmtD(new Date(),{weekday:'long',day:'numeric',month:'long'}))}</div></div></div>`;
+  const wglass=S.water[dkey]||0,gml=S.set.glass,goal=S.set.goal,ml=wglass*gml,pct=Math.min(100,Math.round(ml/goal*100));
+  return`<div class="fade">${hero(t('today'),greet()+' ☀️','',ring)}
+  <div class="pull">
+   <div class="card"><h3>🍽️ ${t('todayMeals')}</h3>${SLOTS.map(s=>mealCard(wk,di,s,day[s],dn,true)).join('')}</div>
+   <div class="card"><h3>💧 ${t('water')}</h3>
+     <div class="row sp"><div><div class="wbig">${ml}<small> / ${goal} ${t('ml')}</small></div><div class="muted">${wglass} ${t('glasses')}${ml>=goal?' · '+t('goalHit'):''}</div></div>
+     <button class="btn sm" data-a="water" data-n="1" style="background:linear-gradient(135deg,#7fd1ff,#3a9bff);box-shadow:0 6px 16px #3a9bff55">${t('addGlass')}</button></div>
+     <div class="bar" style="margin-top:12px"><i style="width:${pct}%;background:linear-gradient(90deg,#7fd1ff,#3a9bff)"></i></div></div>
+  </div></div>`;
+}
+
+function viewWeek(){
+  const wk=V.wk,pl=getPlan(wk),start=parseD(wk),end=addDays(start,6),tl=tally(pl);
+  const isThis=wk===thisWk(),tdi=dowToday();
+  const range=fmtD(start,{day:'numeric',month:'short'})+' – '+fmtD(end,{day:'numeric',month:'short'});
+  const goals=Object.keys(TARGET).map(g=>{
+    const n=tl.g[g],tg=TARGET[g],cls=n===tg?'met':n>tg?'over':'';
+    return`<div class="goal ${cls}"><div class="gl">${GRP_E[g]} ${t(g)}</div><div class="gb"><div class="bar"><i style="width:${Math.min(100,n/tg*100)}%"></i></div></div><div class="gn">${n}/${tg}</div></div>`;
+  }).join('');
+  const carbPills=['orzo','pasta','quinoa','basmati','bread','potatoes','gnocchi'].map(c=>{const n=tl.c[c]||0;return`<span class="pill ${n===2?'met':n>2?'over':''}">${C[c].e} ${t('carb_'+c)} ${n}/2</span>`}).join('');
+  const bfPills=BF.map(b=>{const n=tl.b[b.id];return`<span class="pill ${n===2?'met':n>2?'over':''}">${b.e} ${t('m_'+b.id).split(',')[0].split(' &')[0]} ${n}/2</span>`}).join('');
+  const days=pl.days.map((d,i)=>{
+    const dt=addDays(start,i);
+    return`<div class="card day ${isThis&&i===tdi?'today':''}"><div class="dayh"><b>${esc(fmtD(dt,{weekday:'long'}))}</b><span>${esc(fmtD(dt,{day:'numeric',month:'short'}))}</span>${isThis&&i===tdi?`<i>${t('today')}</i>`:''}</div>
+     ${SLOTS.map(s=>`<button class="slot" data-a="pick" data-wk="${wk}" data-day="${i}" data-slot="${s}"><span class="e">${SLOT_E[s]}</span><span class="l">${t(s)}</span><span class="t ${d[s]?'':'none'}">${d[s]?esc(mealTitle(s,d[s])):t('tapChoose')}</span><span class="g">›</span></button>`).join('')}</div>`;
+  }).join('');
+  return`<div class="fade">${hero(t('week'),t('weekTitle'),t('weekSub'))}
+  <div class="pull">
+   <div class="card"><div class="wknav"><button class="ar" data-a="wk" data-n="-1">‹</button><div style="text-align:center"><b>${esc(range)}</b>${isThis?`<div class="muted">${t('thisWeek')}</div>`:''}</div><button class="ar" data-a="wk" data-n="1">›</button></div>
+     <button class="btn block" style="margin-top:14px" data-a="auto">${t('auto')}</button></div>
+   <div class="card"><h3>🎯 ${t('goals')}</h3>${goals}<p class="muted" style="margin:-2px 0 10px">${t('goalsNote')}</p>
+     <div class="lbl">${t('carbsTitle')}</div><div class="pills">${carbPills}</div>
+     <div class="lbl" style="margin-top:14px">${t('bfTitle')}</div><div class="pills">${bfPills}</div></div>
+   ${days}
+  </div></div>`;
+}
+
+/* shopping */
+function shopList(wk){
+  const pl=getPlan(wk),tot={},n=S.shopWeeks||1;
+  pl.days.forEach(d=>SLOTS.forEach(s=>itemsFor(s,d[s]).forEach(([id,q])=>{tot[id]=(tot[id]||0)+q})));
+  return Object.keys(tot).map(id=>({id,q:tot[id]*n,cat:ING[id][2]}));
+}
+const shopSt=wk=>{const s=S.shop[wk]||(S.shop[wk]={});s.c=s.c||{};s.x=s.x||[];s.o=s.o||{};return s};
+function shopRows(wk){
+  const sh=shopSt(wk),list=shopList(wk),groups=[];let hidden=0;
+  for(const cat of CATS){
+    const items=[];
+    list.filter(i=>i.cat===cat).forEach(i=>{const o=sh.o[i.id]||{};if(o.del){hidden++;return}items.push({kind:'p',id:i.id,name:o.name||nm(i.id),q:fq(i.id,i.q),done:!!sh.c[i.id]})});
+    items.sort((a,b)=>a.name.localeCompare(b.name,loc()));
+    if(items.length)groups.push({title:t('cat_'+cat),items});
+  }
+  if(sh.x.length)groups.push({title:t('cat_extra'),items:sh.x.map((x,k)=>({kind:'x',k,name:x.t,q:x.q||'',done:!!x.d}))});
+  return{groups,hidden};
+}
+function viewShop(){
+  const wk=V.wk,n=S.shopWeeks||1,{groups,hidden}=shopRows(wk),start=parseD(wk);
+  const range=fmtD(start,{day:'numeric',month:'short'})+' – '+fmtD(addDays(start,7*n-1),{day:'numeric',month:'short'});
+  const ref=i=>i.kind==='p'?`data-id="${i.id}"`:`data-k="${i.k}"`;
+  const row=i=>`<div class="si ${i.done?'on':''}" data-a="${i.kind==='p'?'shopck':'xck'}" ${ref(i)}><span class="b">✓</span><span class="n">${esc(i.name)}</span><span class="q">${esc(i.q)}</span><button class="x" data-a="itemmenu" data-kind="${i.kind}" ${ref(i)} aria-label="edit">⋯</button></div>`;
+  let body=groups.length?groups.map(g=>`<div class="cat">${esc(g.title)}</div>`+g.items.map(row).join('')).join(''):`<div class="empty">${t('shopEmpty')}</div>`;
+  if(hidden)body+=`<button class="btn sec sm" style="margin-top:14px" data-a="restore">↺ ${t('restore')} (${hidden})</button>`;
+  return`<div class="fade">${hero(t('shop'),t('shopTitle'),t('shopSub'))}
+  <div class="pull">
+   <div class="card"><div class="wknav"><button class="ar" data-a="wk" data-n="-1">‹</button><b>${esc(range)}</b><button class="ar" data-a="wk" data-n="1">›</button></div>
+     <div class="lbl" style="margin-top:14px">${t('forWeeks')}</div>
+     <div class="seg" style="margin-bottom:0">${[1,2,3,4].map(k=>`<button class="${k===n?'on':''}" data-a="swk" data-v="${k}">${k} ${t('wkUnit')}</button>`).join('')}</div>
+     ${n>1?`<p class="muted" style="margin-top:8px">${t('qtyNote').replace('{n}',n)}</p>`:''}</div>
+   <div class="card">${body}
+     <div class="row" style="margin-top:16px"><input class="in" id="xin" placeholder="${esc(t('addItem'))}" maxlength="60"><button class="btn sm" data-a="xadd">+</button></div>
+     <div class="row" style="margin-top:12px"><button class="btn sec sm" data-a="copy" style="flex:1">📋 ${t('copy')}</button><button class="btn sec sm" data-a="shopclr" style="flex:1">↺ ${t('clearChecks')}</button></div>
+   </div></div></div>`;
+}
+function itemHTML(){
+  const s=V.sheet,sh=shopSt(V.wk);
+  const name=s.kind==='x'?sh.x[s.k].t:((sh.o[s.id]&&sh.o[s.id].name)||nm(s.id));
+  return`<h2>✏️ ${t('itemEdit')}</h2><div class="field"><label>${t('nameLbl')}</label><input class="in" id="rn" value="${esc(name)}" maxlength="60"></div>
+  <button class="btn block" data-a="itemrename">${t('rename')}</button>
+  <div class="row" style="margin-top:10px"><button class="btn sec" style="flex:1" data-a="itemdup">⧉ ${t('dup')}</button><button class="btn sec" style="flex:1;color:#a31d49" data-a="itemdel">🗑 ${t('del')}</button></div>`;
+}
+
+/* tracking */
+function chart(){
+  const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1).slice(-30);
+  if(w.length<2)return`<div class="empty">${t('wEmpty')}</div>`;
+  const W=320,H=160,pl=36,pr=12,pt=14,pb=24;
+  const vals=w.map(x=>x.kg);if(S.set.wgoal)vals.push(S.set.wgoal);
+  const mn=Math.min(...vals)-.5,mx=Math.max(...vals)+.5;
+  const X=i=>pl+(W-pl-pr)*(i/(w.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
+  const pts=w.map((x,i)=>[X(i),Y(x.kg)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=line+` L${X(w.length-1).toFixed(1)} ${H-pb} L${X(0).toFixed(1)} ${H-pb} Z`;
+  const goal=S.set.wgoal?`<line x1="${pl}" x2="${W-pr}" y1="${Y(S.set.wgoal)}" y2="${Y(S.set.wgoal)}" stroke="#2fae7a" stroke-width="2" stroke-dasharray="5 5"/><text x="${W-pr}" y="${Y(S.set.wgoal)-5}" text-anchor="end" font-size="10" font-weight="800" fill="#2fae7a">${t('goalLbl')} ${S.set.wgoal}</text>`:'';
+  const dl=d=>fmtD(parseD(d),{day:'numeric',month:'short'});
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a4c" stop-opacity=".45"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></linearGradient><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#e8467c"/><stop offset="1" stop-color="#ff9a3d"/></linearGradient></defs>
+   <path d="${area}" fill="url(#ga)"/>${goal}<path d="${line}" fill="none" stroke="url(#gl)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+   ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="#e8467c" stroke-width="2.5"/>`).join('')}
+   <text x="4" y="${Y(mx-.5)+4}" font-size="10" font-weight="800" fill="#7b6283">${(mx-.5).toFixed(1)}</text><text x="4" y="${Y(mn+.5)+4}" font-size="10" font-weight="800" fill="#7b6283">${(mn+.5).toFixed(1)}</text>
+   <text x="${pl}" y="${H-6}" font-size="10" font-weight="800" fill="#7b6283">${dl(w[0].d)}</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="10" font-weight="800" fill="#7b6283">${dl(w[w.length-1].d)}</text></svg>`;
+}
+function viewTrack(){
+  const dkey=todayISO(),g=S.water[dkey]||0,gml=S.set.glass,goal=S.set.goal,ml=g*gml,pct=Math.min(100,ml/goal*100);
+  const bars=[6,5,4,3,2,1,0].map(n=>{const d=addDays(new Date(),-n),k=iso(d),v=(S.water[k]||0)*gml,p=Math.min(100,v/goal*100);return`<div><i class="${v>=goal?'full':''}" style="height:${Math.max(4,p*0.72)}px"></i><span>${esc(fmtD(d,{weekday:'narrow'}))}</span></div>`}).join('');
+  const ws=[...S.weights].sort((a,b)=>a.d<b.d?-1:1),cur=ws.length?ws[ws.length-1].kg:null,first=ws.length?ws[0].kg:null;
+  const diff=cur!=null?cur-first:null,toGoal=cur!=null&&S.set.wgoal?cur-S.set.wgoal:null;
+  const sgn=v=>(v>0?'+':'')+v.toFixed(1);
+  const stats=ws.length?`<div class="row" style="margin-bottom:12px"><div class="stat"><span>${t('current')}</span><b>${cur.toFixed(1)} ${t('kg')}</b></div><div class="stat"><span>${t('changeW')}</span><b>${sgn(diff)}</b></div>${toGoal!=null?`<div class="stat"><span>${t('toGoal')}</span><b>${sgn(toGoal)}</b></div>`:''}</div>`:'';
+  const hist=[...ws].reverse().slice(0,8).map(x=>`<div class="wl"><span>${esc(fmtD(parseD(x.d),{weekday:'short',day:'numeric',month:'short'}))}</span><span><b>${x.kg.toFixed(1)} ${t('kg')}</b><button data-a="wdel" data-d="${x.d}" aria-label="delete">✕</button></span></div>`).join('');
+  const last=ws.length?ws[ws.length-1].kg:'';
+  return`<div class="fade">${hero(t('track'),t('trackTitle'),t('trackSub'))}
+  <div class="pull">
+   <div class="card"><h3>💧 ${t('water')}</h3>
+    <div class="glassbox"><div class="glass"><div class="fill" style="height:${pct}%"></div><b>${Math.round(pct)}%</b></div>
+     <div class="wctl"><div class="wbig">${ml}<small> / ${goal} ${t('ml')}</small></div><div class="muted">${g} ${g===1?t('glass'):t('glasses')} × ${gml} ${t('ml')}</div>${ml>=goal?`<div class="muted" style="color:var(--ok);margin-top:4px">${t('goalHit')}</div>`:''}
+      <div class="stepper"><button data-a="water" data-n="-1" aria-label="minus">−</button><button class="add" data-a="water" data-n="1">${t('addGlass')}</button></div></div></div>
+    <div class="lbl" style="margin-top:16px">${t('waterWeek')}</div><div class="bars">${bars}</div></div>
+   <div class="card"><h3>⚖️ ${t('weight')}</h3>${stats}${chart()}
+    <div class="row" style="margin-top:14px"><input class="in" id="win" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="${esc(t('weightPh'))}" value="${last}"><button class="btn sm" data-a="wadd">${t('addWeight')}</button></div>
+    ${hist?`<div class="lbl" style="margin-top:16px">${t('history')}</div>${hist}`:''}</div>
+  </div></div>`;
+}
+
+/* ===================== SHEETS ===================== */
+function openSheet(html){const s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;$('#sheetbg').classList.add('show');requestAnimationFrame(()=>s.classList.add('show'))}
+function closeSheet(){V.sheet=null;$('#sheet').classList.remove('show');$('#sheetbg').classList.remove('show')}
+const $=s=>document.querySelector(s);
+
+function pickerHTML(){
+  const{wk,day,slot}=V.sheet,pl=getPlan(wk),cur=pl.days[day][slot];
+  const dt=addDays(parseD(wk),day);
+  let h=`<h2>${SLOT_E[slot]} ${t(slot)} <span class="muted" style="font-size:14px;text-transform:capitalize">· ${esc(fmtD(dt,{weekday:'long'}))}</span></h2>`;
+  if(slot==='b'||slot==='s'){
+    h+=(slot==='b'?BF:SN).map(o=>`<button class="opt ${cur===o.id?'sel':''}" data-a="setSimple" data-id="${o.id}"><div class="em">${o.e}</div><div><div class="tt">${esc(t('m_'+o.id))}</div><div class="chips">${chipsFor(slot,o.id)}</div></div></button>`).join('');
+  }else{
+    h+=`<div class="seg"><button class="${V.sheet.tab==='ideas'?'on':''}" data-a="ptab" data-v="ideas">${t('ideas')}</button><button class="${V.sheet.tab==='build'?'on':''}" data-a="ptab" data-v="build">${t('build')}</button></div>`;
+    if(V.sheet.tab==='ideas'){
+      const arr=slot==='l'?LUNCH_P:DINNER_P;
+      h+=arr.map((o,i)=>{const sel=cur&&cur.c===o.c&&cur.p===o.p&&cur.v===o.v&&!!cur.sp===!!o.sp;return`<button class="opt ${sel?'sel':''}" data-a="setIdea" data-i="${i}"><div class="em" style="font-size:20px">${C[o.c].e}${P[o.p].e}</div><div><div class="tt">${esc(mealTitle(slot,o))}</div><div class="chips">${chipsFor(slot,o)}</div></div></button>`}).join('');
+    }else{
+      const b=V.sheet;
+      h+=`<div class="lbl">${t('carb')}</div><div class="grid">${CARB_ORDER.filter(c=>C[c][slot]!=null).map(c=>`<button class="tile ${b.c===c?'sel':''}" data-a="bc" data-v="${c}"><span>${C[c].e}</span>${esc(nm(c))}<small>${C[c][slot]} g</small></button>`).join('')}</div>
+      <div class="lbl">${t('protein')}</div><div class="grid">${P_ORDER.map(p=>`<button class="tile ${b.p===p?'sel':''}" data-a="bp" data-v="${p}"><span>${P[p].e}</span>${esc(p==='egg'?t('eggsLabel'):nm(P[p].gen))}<small>${p==='egg'?t('eggsDetail'):P[p].g+' g'}</small></button>`).join('')}</div>
+      <p class="muted" style="margin-bottom:12px">${t('vegNote')}</p>
+      <button class="btn block" data-a="bgo" ${b.c&&b.p?'':'disabled style="opacity:.45"'}>${b.c&&b.p?t('setMeal'):t('pickCarb')}</button>`;
+    }
+  }
+  if(cur)h+=`<button class="btn sec block" style="margin-top:12px" data-a="clearSlot">${t('clear')}</button>`;
+  return h;
+}
+function openPicker(wk,day,slot){
+  const cur=getPlan(wk).days[day][slot];
+  V.sheet={type:'pick',wk,day:+day,slot,tab:'ideas',c:cur&&cur.c||null,p:cur&&cur.p||null};
+  openSheet(pickerHTML());
+}
+function refreshSheet(){const s=$('#sheet');const sc=s.scrollTop;s.innerHTML='<div class="grab"></div>'+(V.sheet.type==='pick'?pickerHTML():settingsHTML());s.scrollTop=sc}
+function settingsHTML(){
+  return`<h2>⚙️ ${t('settings')}</h2>
+  <div class="field"><label>${t('language')}</label><div class="seg"><button class="${S.lang==='it'?'on':''}" data-a="lang" data-v="it">🇮🇹 Italiano</button><button class="${S.lang==='en'?'on':''}" data-a="lang" data-v="en">🇬🇧 English</button></div></div>
+  <div class="field"><label>${t('waterGoal')}</label><input class="in" id="sg" type="number" inputmode="numeric" value="${S.set.goal}" min="500" max="6000" step="50"></div>
+  <div class="field"><label>${t('glassSize')}</label><input class="in" id="sgl" type="number" inputmode="numeric" value="${S.set.glass}" min="50" max="1000" step="10"></div>
+  <div class="field"><label>${t('weightGoal')}</label><input class="in" id="swg" type="number" inputmode="decimal" step="0.1" value="${S.set.wgoal??''}"></div>
+  <button class="btn block" data-a="saveSet">${t('save')}</button>
+  <div class="tip" style="margin-top:16px">📲 ${t('install')}</div>
+  <button class="btn sec block" style="margin-top:12px" data-a="resetAll">${t('reset')}</button>`;
+}
+
+/* ===================== ACTIONS ===================== */
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+function setChoice(ch){const{wk,day,slot}=V.sheet;getPlan(wk).days[day][slot]=ch;save();closeSheet();render()}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,d=el.dataset;
+  if(el.disabled||el.hasAttribute('disabled'))return;
+  switch(a){
+    case'tab':V.tab=d.v;render();window.scrollTo(0,0);break;
+    case'closeSheet':closeSheet();break;
+    case'settings':V.sheet={type:'set'};openSheet(settingsHTML());break;
+    case'lang':S.lang=d.v;save();document.documentElement.lang=S.lang;refreshSheet();render();break;
+    case'saveSet':{
+      const g=+$('#sg').value,gl=+$('#sgl').value,wg=parseFloat($('#swg').value);
+      if(g>=500)S.set.goal=g;if(gl>=50)S.set.glass=gl;S.set.wgoal=isNaN(wg)?null:wg;save();closeSheet();render();toast(t('saved'));break}
+    case'resetAll':if(confirm(t('resetAsk'))){localStorage.removeItem(LS);S=loadState();autoPlan(thisWk());closeSheet();render()}break;
+    case'wk':V.wk=iso(addDays(parseD(V.wk),7*(+d.n)));render();break;
+    case'auto':if(!planHasAny(getPlan(V.wk))||confirm(t('autoAsk'))){autoPlan(V.wk);render();toast(t('noteWeekMade'))}break;
+    case'pick':openPicker(d.wk,d.day,d.slot);break;
+    case'ptab':V.sheet.tab=d.v;refreshSheet();break;
+    case'setSimple':setChoice(d.id);break;
+    case'setIdea':{const arr=V.sheet.slot==='l'?LUNCH_P:DINNER_P;setChoice(Object.assign({},arr[+d.i]));break}
+    case'bc':V.sheet.c=d.v;refreshSheet();break;
+    case'bp':V.sheet.p=d.v;refreshSheet();break;
+    case'bgo':if(V.sheet.c&&V.sheet.p)setChoice({c:V.sheet.c,p:V.sheet.p});break;
+    case'clearSlot':setChoice(null);break;
+    case'done':{const k=todayISO(),o=S.done[k]||(S.done[k]={});o[d.slot]=!o[d.slot];save();render();break}
+    case'water':{const k=todayISO();S.water[k]=Math.max(0,(S.water[k]||0)+(+d.n));save();render();break}
+    case'wadd':{const v=parseFloat($('#win').value);if(!(v>20&&v<400))break;const k=todayISO(),f=S.weights.find(x=>x.d===k);if(f)f.kg=v;else S.weights.push({d:k,kg:v});save();render();toast(t('saved'));break}
+    case'wdel':S.weights=S.weights.filter(x=>x.d!==d.d);save();render();break;
+    case'swk':S.shopWeeks=+d.v;save();render();break;
+    case'shopck':{const sh=shopSt(V.wk);sh.c[d.id]=!sh.c[d.id];save();render();break}
+    case'xadd':{const v=$('#xin').value.trim();if(!v)break;shopSt(V.wk).x.push({t:v,d:false});save();render();break}
+    case'xck':{const sh=shopSt(V.wk);sh.x[+d.k].d=!sh.x[+d.k].d;save();render();break}
+    case'itemmenu':V.sheet={type:'item',kind:d.kind,id:d.id,k:d.k===undefined?undefined:+d.k};openSheet(itemHTML());break;
+    case'itemrename':{const v=$('#rn').value.trim();if(!v)break;const sh=shopSt(V.wk),m=V.sheet;
+      if(m.kind==='x')sh.x[m.k].t=v;else{const o=sh.o[m.id]||(sh.o[m.id]={});if(v===nm(m.id))delete o.name;else o.name=v}
+      save();closeSheet();render();toast(t('saved'));break}
+    case'itemdup':{const sh=shopSt(V.wk),m=V.sheet;
+      if(m.kind==='x'){const x=sh.x[m.k];sh.x.splice(m.k+1,0,{t:x.t,q:x.q||'',d:false})}
+      else{const r=shopRows(V.wk).groups.flatMap(g=>g.items).find(i=>i.kind==='p'&&i.id===m.id);if(r)sh.x.push({t:r.name,q:r.q,d:false})}
+      save();closeSheet();render();toast(t('dupDone'));break}
+    case'itemdel':{const sh=shopSt(V.wk),m=V.sheet;
+      if(m.kind==='x')sh.x.splice(m.k,1);else(sh.o[m.id]||(sh.o[m.id]={})).del=1;
+      save();closeSheet();render();toast(t('delDone'));break}
+    case'restore':{const sh=shopSt(V.wk);Object.values(sh.o).forEach(o=>{delete o.del});save();render();break}
+    case'shopclr':{const sh=shopSt(V.wk);sh.c={};sh.x.forEach(x=>x.d=false);save();render();break}
+    case'copy':{
+      const{groups}=shopRows(V.wk),n=S.shopWeeks||1;
+      let txt=t('shopTitle')+(n>1?' ('+n+' '+t('wkUnit')+')':'')+'\n';
+      groups.forEach(g=>{txt+='\n'+g.title+'\n'+g.items.map(i=>'☐ '+i.name+(i.q?' – '+i.q:'')).join('\n')+'\n'});
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(t('copied')),()=>toast('✗'));break}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='xin')document.querySelector('[data-a=xadd]').click();if(e.target.id==='win')document.querySelector('[data-a=wadd]').click();if(e.target.id==='rn')document.querySelector('[data-a=itemrename]').click()}});
+
+/* ===================== RENDER ===================== */
+function render(){
+  const v={today:viewToday,week:viewWeek,shop:viewShop,track:viewTrack}[V.tab]();
+  $('#app').innerHTML=v;
+  const tabs=[['today','☀️'],['week','📅'],['shop','🛒'],['track','📈']];
+  $('#tabs').innerHTML=tabs.map(([k,e])=>`<button class="${V.tab===k?'on':''}" data-a="tab" data-v="${k}"><span>${e}</span>${t(k)}</button>`).join('');
+  document.documentElement.lang=S.lang;
+}
+if(!S.plans[thisWk()])autoPlan(thisWk());
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
